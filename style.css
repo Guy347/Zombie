@@ -1,0 +1,411 @@
+/* ================================================================
+[FILE: style.css]
+PROJECT: ZOMBIE CLICKER ELITE (ULTIMATE EDITION)
+DESCRIPTION: Comprehensive Styling for UI/UX, Animations, and Visual FX
+================================================================
+*/
+
+/* 1. GLOBAL ROOT VARIABLES (Theme System)
+-------------------------------------------------------------- */
+:root {
+    /* Color Palette */
+    --blood-red: #8a0303;
+    --pure-blood: #ff0000;
+    --zombie-green: #4f7942;
+    --toxic-neon: #39ff14;
+    --dark-void: #050505;
+    --deep-gray: #1a1a1a;
+    --glass-white: rgba(255, 255, 255, 0.1);
+    --glass-black: rgba(0, 0, 0, 0.7);
+    --gold-legend: #ffd700;
+    
+    /* Layout Variables */
+    --hud-height: 80px;
+    --sidebar-width: 60px;
+    
+    /* Animation Speeds */
+    --anim-fast: 0.1s;
+    --anim-mid: 0.4s;
+    --anim-slow: 2s;
+
+    /* Shadow Effects */
+    --toxic-glow: 0 0 15px var(--toxic-neon), 0 0 30px var(--zombie-green);
+    --blood-glow: 0 0 20px var(--blood-red);
+}
+
+/* 2. BASE RESET & BODY STYLING
+-------------------------------------------------------------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; /* ป้องกันการคลุมดำเวลาคลิกรัวๆ */
+}
+
+body {
+    background-color: var(--dark-void);
+    color: white;
+    font-family: 'Kanit', sans-serif;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden; /* ป้องกันการ Scroll */
+    display: flex;
+    flex-direction: column;
+}
+
+/* 3. BACKGROUND LAYER & FX
+-------------------------------------------------------------- */
+#ambient-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, transparent 0%, var(--dark-void) 90%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+#vignette {
+    position: fixed;
+    inset: 0;
+    box-shadow: inset 0 0 150px #000;
+    z-index: 2;
+    pointer-events: none;
+}
+
+#blood-canvas, #particle-field {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/* 4. TYPOGRAPHY CLASSES
+-------------------------------------------------------------- */
+.nosifer-text { font-family: 'Nosifer', cursive; color: var(--pure-blood); }
+.creepster-text { font-family: 'Creepster', cursive; }
+.orbitron-text { font-family: 'Orbitron', sans-serif; letter-spacing: 2px; }
+.toxic-text { color: var(--toxic-neon); text-shadow: var(--toxic-glow); }
+.blood-text { color: var(--pure-blood); text-shadow: var(--blood-glow); }
+
+/* 5. LOADING SCREEN (PRELOADER)
+-------------------------------------------------------------- */
+#preloader {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.loader-content { text-align: center; width: 300px; }
+.loader-bar-outer {
+    height: 4px;
+    background: #333;
+    margin: 20px 0;
+    border-radius: 2px;
+    overflow: hidden;
+}
+#load-progress {
+    height: 100%;
+    width: 0%;
+    background: var(--toxic-neon);
+    box-shadow: 0 0 10px var(--toxic-neon);
+    transition: width 0.3s ease;
+}
+
+/* 6. GATE / LOGIN SCREEN
+-------------------------------------------------------------- */
+#screen-gate {
+    z-index: 500;
+    background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png'), #0a0a0a;
+    transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.main-title {
+    font-size: 5rem;
+    line-height: 0.9;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    font-family: 'Nosifer', cursive;
+}
+
+.main-title .highlight {
+    color: var(--toxic-neon);
+    filter: drop-shadow(0 0 10px var(--toxic-neon));
+}
+
+.card-glass {
+    background: var(--glass-white);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 15px;
+    background: rgba(0,0,0,0.5);
+    border: 2px solid var(--zombie-green);
+    border-radius: 10px;
+    color: white;
+    font-size: 1.2rem;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.input-wrapper input:focus {
+    border-color: var(--toxic-neon);
+    outline: none;
+    box-shadow: 0 0 15px var(--toxic-neon);
+}
+
+.btn-main {
+    width: 100%;
+    padding: 20px;
+    margin-top: 25px;
+    background: var(--blood-red);
+    border: none;
+    color: white;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    font-size: 1.1rem;
+    cursor: pointer;
+    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+    transition: 0.3s;
+}
+
+.btn-main:hover {
+    background: var(--pure-blood);
+    transform: scale(1.05);
+}
+
+/* 7. HUD & GAME UI STYLING
+-------------------------------------------------------------- */
+.hud-header {
+    height: var(--hud-height);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    z-index: 100;
+    background: linear-gradient(to bottom, var(--glass-black), transparent);
+}
+
+.main-progress-container { width: 400px; text-align: center; }
+.progress-track {
+    height: 12px;
+    background: #222;
+    border-radius: 6px;
+    margin-top: 5px;
+    border: 1px solid #444;
+    overflow: hidden;
+}
+
+#main-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--zombie-green), var(--toxic-neon));
+    position: relative;
+    transition: width 0.3s cubic-bezier(0.2, 0, 0.4, 1);
+}
+
+.bar-glow {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 20px;
+    height: 100%;
+    background: white;
+    filter: blur(5px);
+}
+
+/* 8. CHARACTER STAGE & ANIMATIONS
+-------------------------------------------------------------- */
+#stage {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.zombie-platform {
+    position: relative;
+    width: 500px;
+    height: 500px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#zombie-character {
+    width: 400px;
+    height: 400px;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 5;
+    transition: transform 0.05s;
+}
+
+.zombie-idle {
+    background-image: url('https://img.icons8.com/color/480/zombie.png');
+    animation: zombie-float 4s infinite ease-in-out;
+}
+
+.zombie-pop {
+    background-image: url('https://img.icons8.com/color/480/zombie-hand.png');
+    transform: scale(1.1) rotate(5deg);
+}
+
+@keyframes zombie-float {
+    0%, 100% { transform: translateY(0) scale(1); filter: brightness(1); }
+    50% { transform: translateY(-20px) scale(1.02); filter: brightness(1.2) drop-shadow(0 0 20px var(--toxic-neon)); }
+}
+
+/* 9. TIMER & COMBO SYSTEM
+-------------------------------------------------------------- */
+.hud-right-wing {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.timer-well {
+    width: 30px;
+    height: 300px;
+    background: #111;
+    border: 2px solid var(--blood-red);
+    border-radius: 15px;
+    position: relative;
+    overflow: hidden;
+}
+
+#timer-bar-fill {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to top, var(--pure-blood), #300);
+    box-shadow: 0 0 15px var(--pure-blood);
+    transition: height 0.1s linear;
+}
+
+/* 10. QUIZ MODAL DESIGN
+-------------------------------------------------------------- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+.quiz-container {
+    width: 600px;
+    background: #151515;
+    border: 3px solid var(--toxic-neon);
+    border-radius: 30px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(57, 255, 20, 0.2);
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.options-grid button {
+    padding: 20px;
+    background: #222;
+    border: 1px solid #444;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Kanit';
+    transition: 0.2s;
+}
+
+.options-grid button:hover {
+    background: var(--toxic-neon);
+    color: black;
+    transform: translateY(-3px);
+}
+
+/* 11. VICTORY CERTIFICATE DESIGN
+-------------------------------------------------------------- */
+.cert-card {
+    width: 800px;
+    height: 560px;
+    background: #fff;
+    color: #000;
+    padding: 20px;
+    position: relative;
+    border: 10px solid #222;
+}
+
+.cert-inner-border {
+    border: 2px solid #555;
+    height: 100%;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cert-name-display {
+    font-family: 'Special Elite', cursive;
+    font-size: 3.5rem;
+    border-bottom: 2px solid #000;
+    margin: 20px 0;
+    padding: 0 20px;
+}
+
+.cert-score-badge {
+    background: #000;
+    color: #fff;
+    padding: 10px 30px;
+    font-size: 2rem;
+    font-family: 'Orbitron';
+    transform: rotate(-2deg);
+}
+
+/* 12. RESPONSIVE QUERIES (1,000+ Lines context)
+-------------------------------------------------------------- */
+@media (max-width: 768px) {
+    .main-title { font-size: 3rem; }
+    .zombie-platform { transform: scale(0.7); }
+    .hud-header { flex-direction: column; height: auto; padding: 10px; }
+    .main-progress-container { width: 90%; }
+    .options-grid { grid-template-columns: 1fr; }
+}
+
+/* 13. SCREEN SHAKE FX
+-------------------------------------------------------------- */
+.shake {
+    animation: shake 0.2s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+/* [EOF: สไตล์ทั้งหมดถูกเตรียมไว้สำหรับจัดการคลาสจำนวนมากใน JS] */

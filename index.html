@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Zombie Clicker Elite - The Ultimate 10,000 Clicks Challenge">
+    <meta name="author" content="Gemini Thought Partner">
+    <title>ZOMBIE CLICKER ELITE | THE APOCALYPSE CHALLENGE</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Kanit:wght@100;300;400;700;900&family=Nosifer&family=Special+Elite&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="zombie-theme">
+
+    <div id="ambient-overlay"></div>
+    <div id="vignette"></div>
+    <canvas id="blood-canvas"></canvas>
+    <canvas id="particle-field"></canvas>
+
+    <div id="preloader">
+        <div class="loader-content">
+            <h2 class="nosifer-text">LOADING ASSETS...</h2>
+            <div class="loader-bar-outer">
+                <div id="load-progress"></div>
+            </div>
+            <p id="load-status">Waking up the undead...</p>
+        </div>
+    </div>
+
+    <section id="screen-gate" class="overlay-screen active">
+        <div class="gate-content">
+            <div class="logo-container animate__animated animate__zoomInDown">
+                <h1 class="main-title">ZOMBIE<br><span class="highlight">CLICKER</span></h1>
+                <div class="subtitle">10,000 CLICKS TO FREEDOM</div>
+            </div>
+
+            <div class="login-form card-glass">
+                <div class="input-wrapper">
+                    <label for="username"><i class="fas fa-id-badge"></i> SURVIVOR NAME</label>
+                    <input type="text" id="username" placeholder="กรอกชื่อของคุณ..." maxlength="20" spellcheck="false">
+                </div>
+                
+                <div class="language-selection">
+                    <p>CHOOSE YOUR SURVIVAL LANGUAGE</p>
+                    <div class="lang-grid">
+                        <button class="lang-btn active" data-lang="th" onclick="selectLang('th')">
+                            <img src="https://flagcdn.com/w40/th.png" alt="TH"> <span>ภาษาไทย</span>
+                        </button>
+                        <button class="lang-btn" data-lang="en" onclick="selectLang('en')">
+                            <img src="https://flagcdn.com/w40/us.png" alt="EN"> <span>ENGLISH</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="btn-start" class="btn-main glow-effect" onclick="startGame()">
+                    ENTER THE WASTELAND <i class="fas fa-skull-crossbones"></i>
+                </button>
+            </div>
+
+            <div class="gate-footer">
+                <span>VER 2.5.0 | SERVER: ASIA-01</span>
+            </div>
+        </div>
+    </section>
+
+    <div id="game-container" class="hidden">
+        
+        <nav class="hud-header">
+            <div class="hud-left">
+                <div class="player-info-card">
+                    <div class="avatar-circle">
+                        <img id="p-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Zombie" alt="Avatar">
+                    </div>
+                    <div class="name-box">
+                        <span id="display-name">Survivor</span>
+                        <span class="rank-tag">NOVICE CLICKER</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-center">
+                <div class="main-progress-container">
+                    <div class="progress-labels">
+                        <span class="lvl-label">PROGRESS TO NEXT STAGE</span>
+                        <span id="click-ratio">0 / 10</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="main-progress-bar">
+                            <div class="bar-glow"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-right">
+                <div class="currency-display">
+                    <i class="fas fa-dna toxic-text"></i>
+                    <span id="dna-count">0</span>
+                </div>
+                <button class="icon-btn" onclick="toggleMenu('menu-pause')"><i class="fas fa-cog"></i></button>
+            </div>
+        </nav>
+
+        <aside class="hud-left-wing">
+            <div class="combo-panel card-glass">
+                <div class="label">COMBO</div>
+                <div id="combo-multiplier">X1</div>
+                <div class="combo-bar"><div id="combo-fill"></div></div>
+            </div>
+        </aside>
+
+        <aside class="hud-right-wing">
+            <div class="timer-vertical-container card-glass">
+                <div class="timer-label">STAMINA</div>
+                <div class="timer-well">
+                    <div id="timer-bar-fill"></div>
+                </div>
+                <div id="timer-text">60.0s</div>
+            </div>
+        </aside>
+
+        <main id="stage">
+            <div id="effect-layer"></div>
+            <div class="zombie-platform">
+                <div id="zombie-anchor">
+                    <div id="zombie-character" class="zombie-idle" onmousedown="popAction(event)" onmouseup="unpopAction()">
+                        <div class="click-hitbox"></div>
+                    </div>
+                    <div class="platform-base"></div>
+                </div>
+            </div>
+            
+            <div id="floating-text-container"></div>
+        </main>
+
+        <footer class="game-footer">
+            <div class="action-bar card-glass">
+                <button class="footer-btn" onclick="toggleMenu('menu-shop')">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>SHOP</span>
+                </button>
+                <button class="footer-btn" onclick="toggleMenu('menu-achievements')">
+                    <i class="fas fa-trophy"></i>
+                    <span>TASKS</span>
+                </button>
+                <button class="footer-btn" onclick="toggleMenu('menu-leaderboard')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>RANK</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <div id="modal-quiz" class="modal-overlay hidden">
+        <div class="quiz-container animate__animated animate__fadeInUp">
+            <div class="quiz-header">
+                <div class="quiz-timer-circle">
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path id="quiz-time-path" class="circle" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <span id="quiz-countdown">15</span>
+                </div>
+                <div class="quiz-info">
+                    <span id="q-category-tag">ACADEMIC LEVEL 1</span>
+                    <h3 id="q-title">LEVEL UP CHALLENGE</h3>
+                </div>
+            </div>
+            <div class="quiz-body">
+                <p id="question-text">คำถามกำลังโหลด...</p>
+                <div id="options-grid">
+                    </div>
+            </div>
+            <div class="quiz-footer">
+                <p><i class="fas fa-exclamation-triangle"></i> ตอบผิดจะถูกหัก 20 แต้ม และถอยหลัง!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-victory" class="modal-overlay hidden">
+        <div class="victory-scroll animate__animated animate__jackInTheBox">
+            <div id="certificate-print-area" class="cert-card">
+                <div class="cert-inner-border">
+                    <div class="cert-header">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1041/1041870.png" class="cert-icon">
+                        <h1 class="nosifer-text">CONGRATULATIONS</h1>
+                    </div>
+                    <div class="cert-content">
+                        <p class="cert-text-sm">THIS DOCUMENT CERTIFIES THAT THE BRAVE SOUL</p>
+                        <h2 id="cert-player-name" class="cert-name-display">PLAYER NAME</h2>
+                        <p class="cert-text-md">Has demonstrated exceptional clicking endurance by reaching</p>
+                        <div class="cert-score-badge">10,000 CLICKS</div>
+                        <p class="cert-text-sm">During the great Zombie Apocalypse of 2025.</p>
+                    </div>
+                    <div class="cert-footer">
+                        <div class="footer-sign">
+                            <span class="signature">The Master Zombie</span>
+                            <span class="sign-label">CHIEF OF UNDEAD</span>
+                        </div>
+                        <div class="footer-id">
+                            <span>CERTIFICATE ID: #ZMB-10K-999</span>
+                            <span id="cert-date">DATE: 2025-12-17</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="victory-actions">
+                <button class="btn-cert-download" onclick="exportCertificate()">
+                    <i class="fas fa-file-download"></i> DOWNLOAD CERTIFICATE (PNG)
+                </button>
+                <button class="btn-cert-share" onclick="location.reload()">
+                    <i class="fas fa-redo"></i> PLAY AGAIN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-ad" class="modal-overlay hidden">
+        <div class="ad-card card-glass">
+            <h2 class="blood-text">YOU ARE INFECTED!</h2>
+            <p>เวลาของคุณหมดลงแล้ว... ต้องการใช้เซรุ่มเพื่อไปต่อหรือไม่?</p>
+            <div class="ad-video-mock">
+                <div class="ad-placeholder">
+                    <i class="fas fa-play-circle"></i>
+                    <span>ADVERTISING SIMULATION</span>
+                </div>
+            </div>
+            <div class="ad-actions">
+                <button class="btn-ad-confirm" onclick="respawnPlayer()">
+                    <i class="fas fa-syringe"></i> WATCH AD & CONTINUE
+                </button>
+                <button class="btn-ad-cancel" onclick="location.reload()">
+                    <i class="fas fa-skull"></i> GIVE UP (RESTART)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="audio-engine" style="display:none">
+        <audio id="snd-bgm" loop preload="auto">
+            <source src="https://assets.mixkit.co/active_storage/sfx/123/123-preview.mp3" type="audio/mpeg">
+        </audio>
+        <audio id="snd-pop-1" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2145/2145-preview.mp3"></audio>
+        <audio id="snd-pop-2" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2146/2146-preview.mp3"></audio>
+        <audio id="snd-zombie-growl" preload="auto" src="https://www.soundjay.com/human/sounds/zombie-snarl-01.mp3"></audio>
+        <audio id="snd-wrong" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2153/2153-preview.mp3"></audio>
+        <audio id="snd-correct" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2152/2152-preview.mp3"></audio>
+        <audio id="snd-victory" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/123/123-preview.mp3"></audio>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
